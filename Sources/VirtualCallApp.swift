@@ -6,7 +6,7 @@ struct VirtualCallApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            PasscodeGateView()
                 .environmentObject(callManager)
         }
     }

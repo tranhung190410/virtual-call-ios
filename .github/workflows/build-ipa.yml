@@ -10,14 +10,20 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install Prebuilt XcodeGen
+        run: |
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o xcodegen.zip
+          unzip -q xcodegen.zip -d xcodegen_bin
+          chmod +x xcodegen_bin/xcodegen/bin/xcodegen
+          sudo cp xcodegen_bin/xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+          sudo mkdir -p /usr/local/share/xcodegen
+          sudo cp -r xcodegen_bin/xcodegen/share/xcodegen/* /usr/local/share/xcodegen/
 
       - name: Generate Xcode Project
         run: xcodegen generate
@@ -46,10 +52,3 @@ jobs:
         with:
           name: VirtualCall-IPA
           path: VirtualCall.ipa
-
-      - name: Publish Release IPA
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create v1.0 VirtualCall.ipa --title "VirtualCall v1.0" --notes "Unsigned IPA (CFBundleDisplayName: Điện thoại)" --clobber
-

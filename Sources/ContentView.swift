@@ -1,7 +1,84 @@
 import SwiftUI
 
+struct PasscodeGateView: View {
+    @AppStorage("app_passcode") private var savedPasscode: String = "1234"
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var unlocked = false
+    @State private var input = ""
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        ZStack {
+            if unlocked {
+                ContentView(onLockNow: lockNow)
+            } else {
+                whiteLockScreen
+            }
+        }
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .background {
+                lockNow()
+            } else if newPhase == .active && !unlocked {
+                focusKeyboard()
+            }
+        }
+    }
+
+    private var whiteLockScreen: some View {
+        ZStack {
+            Color.white
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    input = ""
+                    focusKeyboard()
+                }
+
+            // White-on-white SecureField guarantees @FocusState opens keyboard reliably on iOS 15-18+.
+            SecureField("", text: $input)
+                .keyboardType(.numberPad)
+                .foregroundColor(.white)
+                .tint(.white)
+                .focused($isFocused)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, 40)
+                .onChange(of: input) { value in
+                    if value == savedPasscode {
+                        isFocused = false
+                        input = ""
+                        unlocked = true
+                    } else if value.count >= max(savedPasscode.count + 4, 12) {
+                        input = ""
+                    }
+                }
+        }
+        .statusBar(hidden: true)
+        .onAppear {
+            focusKeyboard()
+        }
+    }
+
+    private func focusKeyboard() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            if !unlocked {
+                isFocused = true
+            }
+        }
+    }
+
+    private func lockNow() {
+        input = ""
+        isFocused = false
+        unlocked = false
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject private var callManager: CallManager
+    @AppStorage("app_passcode") private var savedPasscode: String = "1234"
+
+    let onLockNow: () -> Void
 
     @State private var phoneNumber = ""
     @State private var callerName = ""
@@ -12,6 +89,9 @@ struct ContentView: View {
     @State private var hours = 0
     @State private var minutes = 15
     @State private var seconds = 0
+
+    @State private var newPasscode = ""
+    @State private var passMessage = ""
 
     private var totalAutoEndSeconds: Int {
         hours * 3600 + minutes * 60 + seconds
@@ -120,6 +200,32 @@ struct ContentView: View {
                             }
                         }
                         .disabled(phoneNumber.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+
+                Section(header: Text("Bảo mật (Màn hình trắng)")) {
+                    HStack {
+                        SecureField("Đổi mật khẩu mới (số)", text: $newPasscode)
+                            .keyboardType(.numberPad)
+                        Button("Lưu") {
+                            let trimmed = newPasscode.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !trimmed.isEmpty {
+                                savedPasscode = trimmed
+                                newPasscode = ""
+                                passMessage = "Đã đổi mật khẩu."
+                                hideKeyboard()
+                            }
+                        }
+                        .disabled(newPasscode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    if !passMessage.isEmpty {
+                        Text(passMessage)
+                            .font(.caption)
+                            .foregroundColor(.green)
+                    }
+                    Button("Khóa màn hình trắng ngay") {
+                        hideKeyboard()
+                        onLockNow()
                     }
                 }
             }
