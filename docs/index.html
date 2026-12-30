@@ -22,12 +22,23 @@
       border: 1px solid #30363d;
       border-radius: 18px;
       padding: 28px 24px;
-      max-width: 380px;
+      max-width: 390px;
       width: 100%;
       text-align: center;
     }
     h1 { font-size: 22px; margin: 0 0 8px; }
-    p { font-size: 14px; color: #8b949e; line-height: 1.5; margin: 0 0 22px; }
+    p { font-size: 14px; color: #8b949e; line-height: 1.5; margin: 0 0 18px; }
+    .warn {
+      display: none;
+      background: #3d1d00;
+      border: 1px solid #f0883e;
+      color: #ffb86c;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
     .btn {
       display: block;
       background: #34c759;
@@ -52,17 +63,31 @@
 <body>
   <div class="card">
     <h1>Điện thoại v1.1</h1>
-    <p>Màn hình trắng khóa pass (mặc định <b>1234</b>).<br />Phải mở bằng <b>Safari</b> (không mở trong Zalo/Messenger).</p>
-    <a class="btn" href="itms-services://?action=download-manifest&amp;url=https://tranhung190410.github.io/virtual-call-ios/manifest-1.1.plist">
+    <div id="browserWarn" class="warn">
+      Bạn đang không mở bằng <b>Safari</b> (có thể là Chrome / Zalo / Messenger). Trình duyệt này chặn popup cài app iOS — hãy bấm menu góc phải chọn <b>Mở bằng Safari</b>.
+    </div>
+    <p>Màn hình trắng khóa pass (mặc định <b>1234</b>).<br />Mở trang này bằng <b>Safari</b> trên iPhone rồi bấm cài.</p>
+    <a class="btn" href="itms-services://?action=download-manifest&amp;url=https%3A%2F%2Ftranhung190410.github.io%2Fvirtual-call-ios%2Fmanifest-1.1.plist">
       Cài đặt trực tiếp (Safari OTA)
     </a>
-    <a class="btn secondary" href="https://github.com/tranhung190410/virtual-call-ios/releases/download/v1.1/VirtualCall.ipa">
-      Tải .ipa gốc (tự ký bằng ESign / KSign / Feather)
-    </a>
     <a class="btn secondary" href="https://tranhung190410.github.io/virtual-call-ios/VirtualCall-1.1.ipa">
-      Tải .ipa đã ký sẵn (v1.1)
+      Tải file .ipa đã ký (v1.1)
+    </a>
+    <a class="btn secondary" href="https://github.com/tranhung190410/virtual-call-ios/releases/download/v1.1/VirtualCall.ipa">
+      Tải file .ipa gốc (tự ký bằng ESign / KSign)
     </a>
     <p style="margin-top:16px;margin-bottom:0;">Bundle ID: <code>app.jade6891.jackfruit7507</code></p>
   </div>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var isNonSafari = /CriOS|FxiOS|EdgiOS|OPiOS|Zalo|FBAN|FBAV|Messenger|Line|Telegram/i.test(ua);
+      var hasSafari = /Safari/i.test(ua);
+      if (isIOS && (isNonSafari || !hasSafari)) {
+        document.getElementById("browserWarn").style.display = "block";
+      }
+    })();
+  </script>
 </body>
 </html>
