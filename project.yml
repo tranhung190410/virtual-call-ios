@@ -36,7 +36,7 @@ targets:
           - UIInterfaceOrientationPortrait
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.vcall.phone
+        PRODUCT_BUNDLE_IDENTIFIER: app.jade6891.jackfruit7507
         PRODUCT_NAME: VirtualCall
         INFOPLIST_KEY_CFBundleDisplayName: "Điện thoại"
         GENERATE_INFOPLIST_FILE: "NO"
