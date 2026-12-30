@@ -1,0 +1,52 @@
+name: Build Unsigned IPA (Intel fallback)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa-intel:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned .app
+        run: |
+          xcodebuild \
+            -project VirtualCall.xcodeproj \
+            -scheme VirtualCall \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package Unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/VirtualCall.app Payload/
+          zip -qry VirtualCall.ipa Payload
+
+      - name: Upload VirtualCall.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VirtualCall-IPA
+          path: VirtualCall.ipa
+
+      - name: Publish Release IPA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.0 VirtualCall.ipa --title "VirtualCall v1.0" --notes "Unsigned IPA (CFBundleDisplayName: Điện thoại)" --clobber
